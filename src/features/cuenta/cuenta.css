@@ -1,0 +1,35 @@
+/* HU-1 · Cuenta y acceso — estilos propios del módulo (los base están en src/index.css). */
+.cuenta-fieldset{border:none;padding:0;margin:0;min-width:0}
+.cuenta-fieldset:disabled{opacity:.7}
+.cuenta-spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;display:inline-block;animation:cuenta-giro .8s linear infinite}
+@keyframes cuenta-giro{to{transform:rotate(360deg)}}
+.cuenta-demo-reset{display:block;margin:8px auto 0;font-size:12px}
+.cuenta-demo-link{font-size:12px;color:var(--muted);margin-top:12px}
+.cuenta-center{text-align:center}
+.cuenta-stack{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cuenta-check{width:56px;height:56px;border-radius:50%;background:#E6F4EA;color:var(--ok);font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.cuenta-mt{margin-top:16px}
+.cuenta-mt-sm{margin-top:10px}
+.cuenta-mt-lg{margin-top:28px}
+.cuenta-mb{margin-bottom:12px}
+.cuenta-mb-lg{margin-bottom:48px}
+.recover-step .btn-link{display:block;margin-left:auto;margin-right:auto}
+
+/* Mi cuenta */
+.cuenta-verificar{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.cuenta-avatar{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:12px}
+.cuenta-avatar-edit{cursor:pointer}
+.cuenta-avatar-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);color:#fff;font-size:1.4rem;opacity:0;transition:opacity .2s}
+.cuenta-avatar-edit:hover .cuenta-avatar-overlay,.cuenta-avatar-edit:focus .cuenta-avatar-overlay{opacity:1}
+.cuenta-avatar-actions{display:flex;gap:14px}
+.cuenta-quitar{color:var(--muted)}
+.cuenta-actividad{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.cuenta-actividad div{display:flex;justify-content:space-between;font-size:14px}
+.cuenta-actividad dt{color:var(--muted)}
+.cuenta-actividad dd{font-weight:800}
+
+/* Landing */
+.cats .cat{color:var(--ink);transition:border-color .15s}
+.cats .cat:hover{border-color:var(--terracota)}
+.cuenta-recientes{margin:12px 0 32px}
+.cuenta-como{margin-bottom:16px;scroll-margin-top:90px}
