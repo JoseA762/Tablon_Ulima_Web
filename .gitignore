@@ -1,0 +1,14 @@
+# Dependencias y compilados: se generan con npm install / npm run build
+node_modules/
+dist/
+# Variables de entorno (solo se versiona .env.example)
+.env
+.env.*
+!.env.example
+# Vercel, sistema y editores
+.vercel
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json
