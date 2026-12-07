@@ -8,6 +8,6 @@ const USUARIO = ['USUARIO'];
 
 export default [
   { path: RUTAS.calificaciones, element: <MisCalificacionesPage />, roles: USUARIO },                    // 6.3
-  { path: '/calificaciones/calificar/:acuerdoId', element: <CalificarPage />, roles: USUARIO },          // 6.1
-  { path: '/perfil/:id', element: <PerfilReputacionPage /> }                                              // 6.2 (público)
+  { path: RUTAS.calificar(':acuerdoId'), element: <CalificarPage />, roles: USUARIO },          // 6.1
+  { path: RUTAS.perfil(':id'), element: <PerfilReputacionPage /> }                                              // 6.2 (público)
 ];
