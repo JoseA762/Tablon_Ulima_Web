@@ -34,7 +34,7 @@ export default function CalificarPage() {
     return (
       <div className="wrap">
         <EmptyState icon="fa-regular fa-star" title="Todavía no puedes calificar este acuerdo"
-          text={!a || !rol ? 'El acuerdo no existe o no participas en él.' : 'Podrás calificar cuando ambas partes confirmen la entrega.'}>
+          text={!a || !rol ? 'El acuerdo no existe o no participas en él.' : 'Podrás calificar cuando el comprador cierre el acuerdo con el código de entrega.'}>
           <Link className="btn btn-primary" to={a && rol ? RUTAS.acuerdo(a.id) : RUTAS.acuerdos}>{a && rol ? 'Ver el acuerdo' : 'Ver mis acuerdos'}</Link>
         </EmptyState>
       </div>
@@ -52,16 +52,16 @@ export default function CalificarPage() {
 
   const alternar = d => setDestacados(l => (l.includes(d) ? l.filter(x => x !== d) : [...l, d]));
 
-  const publicar = e => {
+  const publicar = async e => {
     e.preventDefault();
     setIntento(true);
     if (Object.keys(errores).length) return;
     try {
       if (existente) {
-        editar(existente.id, user.id, { puntaje, destacados, comentario });
+        await editar(existente.id, user.id, { puntaje, destacados, comentario });
         showToast('Calificación actualizada.');
       } else {
-        calificar(a.id, user.id, { puntaje, destacados, comentario });
+        await calificar(a.id, user.id, { puntaje, destacados, comentario });
         showToast(`Éxito. Tu calificación se publicó en el perfil de ${nombreCompleto(otra)}.`);
       }
       navigate(RUTAS.calificaciones);

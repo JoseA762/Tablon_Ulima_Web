@@ -51,7 +51,7 @@ export default function MisCalificacionesPage() {
     });
     if (!ok) return;
     try {
-      eliminar(c.id, user.id);
+      await eliminar(c.id, user.id);
       showToast('Calificación eliminada.', 'info');
     } catch (err) { showToast(err.message, 'error'); }
   };
