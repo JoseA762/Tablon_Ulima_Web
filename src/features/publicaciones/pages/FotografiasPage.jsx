@@ -34,10 +34,10 @@ export default function FotografiasPage() {
 
   const cambiado = fotos.join('|') !== (aviso.fotos || []).join('|');
 
-  const guardar = () => {
+  const guardar = async () => {
     if (subiendo) return showToast('Espera a que terminen de subir las fotografías.', 'info');
     try {
-      guardarFotos(aviso.id, user.id, fotos);
+      await guardarFotos(aviso.id, user.id, fotos);
       showToast(`Éxito. Se guardaron ${fotos.length} fotografía${fotos.length === 1 ? '' : 's'}. La primera será la portada del aviso.`);
       navigate(RUTAS.editarAviso(aviso.id));
     } catch (err) {

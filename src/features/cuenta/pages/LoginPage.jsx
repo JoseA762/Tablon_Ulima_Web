@@ -6,13 +6,14 @@ import { useToast } from '../../../context/ToastContext';
 import useForm from '../../../hooks/useForm';
 import { emailRule, required } from '../../../utils/validators';
 import { RUTAS } from '../../../utils/constants';
-import { restablecerDemo } from '../../../services/seed';
+import { restablecerDemo } from '../../../services/demoService';
 import { FormField, PasswordField } from '../../../components/shared';
-import { estadoIntentos, limpiarIntentos, registrarFallo } from '../loginAttempts';
+import LoginTwoFactorStep from '../components/LoginTwoFactorStep';
+import { pedirAvisoDosPasos } from '../avisoDosPasos';
 import '../cuenta.css';
 
 const rules = { email: emailRule, password: required };
-const ESPERA_MS = 700; // simula la verificación en el servidor
+const PERMITIR_DEMO = import.meta.env.VITE_PERMITIR_DEMO === 'true';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -21,6 +22,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [verificando, setVerificando] = useState(false);
   const [recordar, setRecordar] = useState(true);
+  const [desafio, setDesafio] = useState(null); // segundo paso pendiente (sin token todavía)
   const form = useForm({ email: location.state?.email || '', password: '' }, rules);
 
   // Llegó desde una ruta protegida sin sesión
@@ -28,45 +30,48 @@ export default function LoginPage() {
     if (location.state?.needLogin) showToast('Inicia sesión para continuar.', 'info');
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleSubmit = e => {
+  const handleSubmit = async e => {
     e.preventDefault();
     setError('');
     if (form.validateAll()) return;
     const { email, password } = form.values;
-    const previo = estadoIntentos(email);
-    if (previo.bloqueadoHasta) {
-      const min = Math.ceil((previo.bloqueadoHasta - Date.now()) / 60000);
-      setError(`Bloqueo temporal por demasiados intentos. Vuelve a intentarlo en ${min} min.`);
+    setVerificando(true);
+    const result = await login(email, password, { recordar }); // el servidor verifica la contraseña (bcrypt)
+    setVerificando(false);
+    if (!result.ok) {
+      // El servidor lleva la cuenta de intentos y el bloqueo temporal (423): se muestra lo que responde.
+      if (result.reason === 'credenciales') {
+        form.setFieldError('password', 'Verifica tu contraseña.');
+        setError(result.restantes > 0
+          ? `${result.message} Te quedan ${result.restantes} intento${result.restantes === 1 ? '' : 's'} antes del bloqueo temporal.`
+          : result.message);
+      } else {
+        setError(result.message);
+      }
       return;
     }
-    setVerificando(true);
-    setTimeout(() => {
-      const result = login(email, password, { recordar });
-      setVerificando(false);
-      if (!result.ok) {
-        if (result.reason === 'credenciales') {
-          const { restantes } = registrarFallo(email);
-          form.setFieldError('password', 'Verifica tu contraseña.');
-          setError(restantes > 0
-            ? `${result.message} Te quedan ${restantes} intento${restantes === 1 ? '' : 's'} antes del bloqueo temporal.`
-            : 'Bloqueo temporal por demasiados intentos. Vuelve a intentarlo en 5 min.');
-        } else {
-          setError(result.message);
-        }
-        return;
-      }
-      limpiarIntentos(email);
-      showToast('Sesión iniciada.');
-      if (!result.user.verificado) {
-        showToast('Cuenta sin verificar. Confirma tu correo para ofertar o publicar avisos.', 'warn');
-      }
-      // GuestOnly redirige a la ruta pendiente o a la vista principal del rol
-    }, ESPERA_MS);
+    if (result.requiere2fa) { setDesafio(result.desafio); return; }
+    showToast('Sesión iniciada.');
+    if (!result.user.dosPasos) pedirAvisoDosPasos(result.user.id); // aviso flotante para activar la 2FA
+    if (!result.user.verificado) {
+      showToast('Cuenta sin verificar. Confirma tu correo para ofertar o publicar avisos.', 'warn');
+    }
+    // GuestOnly redirige a la ruta pendiente o a la vista principal del rol
   };
 
-  const restablecer = () => {
-    restablecerDemo();
-    showToast('Se restablecieron los datos de demostración.', 'info');
+  const volverDelSegundoPaso = mensaje => {
+    setDesafio(null);
+    form.setValue('password', '');
+    setError(mensaje || '');
+  };
+
+  const restablecer = async () => {
+    try {
+      await restablecerDemo();
+      showToast('Se restablecieron los datos de demostración.', 'info');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
   };
 
   return (
@@ -79,6 +84,10 @@ export default function LoginPage() {
       </div>
       <div className="auth-form">
         <div className="box">
+          {desafio ? (
+            <LoginTwoFactorStep desafio={desafio} recordar={recordar}
+              onVolver={() => volverDelSegundoPaso('')} onVencido={volverDelSegundoPaso} />
+          ) : (<>
           <h1>Iniciar sesión</h1>
           <p className="sub">Usa tu correo institucional @aloe.ulima.edu.pe para ofertar, publicar y coordinar entregas.</p>
           {error && <div className="alert alert-error" role="alert">{error}</div>}
@@ -100,11 +109,12 @@ export default function LoginPage() {
             </button>
           </form>
           <p className="switch">¿No tienes cuenta? <Link to={RUTAS.registro}><b>Crear cuenta</b></Link></p>
-          <div className="demo">
-            Demo: <code>20201234@aloe.ulima.edu.pe</code> / <code>Rosa1234</code> (vendedora) · <code>20204455@aloe.ulima.edu.pe</code> / <code>Diego1234</code> (comprador)
-            · admin: <code>20150001@aloe.ulima.edu.pe</code> / <code>Admin1234</code>
-            <button type="button" className="btn-link cuenta-demo-reset" onClick={restablecer}>Restablecer datos de demostración</button>
-          </div>
+          </>)}
+          {PERMITIR_DEMO && (
+            <div className="demo">
+              <button type="button" className="btn-link cuenta-demo-reset" onClick={restablecer}>Restablecer datos de demostración</button>
+            </div>
+          )}
         </div>
       </div>
     </section>

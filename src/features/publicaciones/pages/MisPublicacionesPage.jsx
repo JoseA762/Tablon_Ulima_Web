@@ -89,9 +89,9 @@ export default function MisPublicacionesPage() {
   };
 
   // ===== Acciones =====
-  const ejecutar = (fn, exito) => {
+  const ejecutar = async (fn, exito) => {
     try {
-      const r = fn();
+      const r = await fn();
       if (exito) showToast(typeof exito === 'function' ? exito(r) : exito, 'success');
       return r;
     } catch (err) {
@@ -101,10 +101,10 @@ export default function MisPublicacionesPage() {
     }
   };
 
-  const confirmarEstado = nuevo => {
+  const confirmarEstado = async nuevo => {
     const aviso = cambiando;
     setCambiando(null);
-    const r = ejecutar(() => avisosService.cambiarEstado(aviso.id, user.id, nuevo));
+    const r = await ejecutar(() => avisosService.cambiarEstado(aviso.id, user.id, nuevo));
     if (r === 'errores') { navigate(RUTAS.editarAviso(aviso.id)); return; }
     if (!r) return;
     const extra = r.ofertasAfectadas ? ` Se rechazaron ${plural(r.ofertasAfectadas, 'oferta activa', 'ofertas activas')} y se avisó a los compradores.` : '';
@@ -124,15 +124,15 @@ export default function MisPublicacionesPage() {
       confirmLabel: 'Eliminar aviso'
     });
     if (!ok) return;
-    const n = ejecutar(() => avisosService.eliminar(aviso.id, user.id));
+    const n = await ejecutar(() => avisosService.eliminar(aviso.id, user.id));
     if (n === null) return;
     showToast(n
       ? `Aviso eliminado. Se rechazaron ${plural(n, 'oferta activa', 'ofertas activas')} y se notificó a los compradores.`
       : 'Aviso eliminado. Ya no aparece en tus publicaciones.', 'success');
   };
 
-  const duplicar = aviso => {
-    const copia = ejecutar(() => avisosService.duplicar(aviso.id, user.id), 'Se creó una copia como borrador.');
+  const duplicar = async aviso => {
+    const copia = await ejecutar(() => avisosService.duplicar(aviso.id, user.id), 'Se creó una copia como borrador.');
     if (copia) navigate(RUTAS.editarAviso(copia.id));
   };
 

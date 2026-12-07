@@ -21,7 +21,7 @@ export default function AvatarUploader({ user }) {
     if (!AVATAR_TYPES.test(file.type)) return showToast('Elige una imagen PNG, JPG o WEBP.', 'error');
     if (file.size > MAX_AVATAR_MB * 1024 * 1024) return showToast(`La imagen no debe superar ${MAX_AVATAR_MB} MB.`, 'error');
     try {
-      updateProfile({ foto: await resizeImage(await readFileAsDataUrl(file), 256) });
+      await updateProfile({ foto: await resizeImage(await readFileAsDataUrl(file), 256) });
       showToast('Foto de perfil actualizada.');
     } catch (err) {
       showToast(err.message, 'error');
@@ -31,8 +31,12 @@ export default function AvatarUploader({ user }) {
   const quitar = async () => {
     const ok = await confirm({ title: 'Quitar foto de perfil', message: 'Se mostrarán tus iniciales en su lugar.', confirmLabel: 'Quitar foto' });
     if (!ok) return;
-    updateProfile({ foto: null });
-    showToast('Foto eliminada.', 'info');
+    try {
+      await updateProfile({ foto: null });
+      showToast('Foto eliminada.', 'info');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
   };
 
   return (

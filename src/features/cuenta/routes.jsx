@@ -8,6 +8,7 @@ import AccountPage from './pages/AccountPage';
 import ForbiddenPage from './pages/ForbiddenPage';
 import NotFoundPage from './pages/NotFoundPage';
 import AdminHomePage from './pages/AdminHomePage';
+import AvisoDosPasos from './components/AvisoDosPasos';
 
 export default [
   { path: RUTAS.inicio, element: <LandingPage /> },                                   // 1.1
@@ -19,3 +20,6 @@ export default [
   { path: RUTAS.admin, element: <AdminHomePage />, roles: ['ADMINISTRADOR'] },        // vista principal del administrador (HU-7)
   { path: '*', element: <NotFoundPage /> }                                           // 1.7
 ];
+
+// Aviso flotante «Autenticación en dos pasos» tras iniciar sesión (se monta una vez en toda la app).
+export const Global = AvisoDosPasos;

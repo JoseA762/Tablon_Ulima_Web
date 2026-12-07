@@ -5,6 +5,7 @@ import { useAvisos, useCalificaciones, useUsuarios } from '../../../hooks/useDat
 import { CATEGORIAS, RUTAS } from '../../../utils/constants';
 import { solesCorto } from '../../../utils/format';
 import { AvisoCard } from '../../../components/shared';
+import { useFavoritosUsuario } from '../../catalogo/hooks/useFavoritosUsuario';
 import '../cuenta.css';
 
 const ICONOS = {
@@ -31,6 +32,7 @@ export default function LandingPage() {
   const avisos = useAvisos();
   const calificaciones = useCalificaciones();
   const usuarios = useUsuarios();
+  const fav = useFavoritosUsuario();
   const [q, setQ] = useState('');
 
   const publicados = useMemo(() => avisos.filter(a => a.estado === 'publicado'), [avisos]);
@@ -78,7 +80,11 @@ export default function LandingPage() {
         </div>
         <div className="section-head"><h2>Avisos recientes</h2><Link to={RUTAS.catalogo}>Ver todo el catálogo →</Link></div>
         <div className="cards-grid cuenta-recientes">
-          {recientes.map(a => <AvisoCard key={a.id} aviso={a} onOpen={x => navigate(RUTAS.aviso(x.id))} />)}
+          {recientes.map(a => (
+            <AvisoCard key={a.id} aviso={a} onOpen={x => navigate(RUTAS.aviso(x.id))}
+              favorito={fav.esFavorito(a.id)}
+              onToggleFav={fav.puedeGuardar ? fav.toggle : undefined} />
+          ))}
         </div>
         <h2 id="como-funciona" className="cuenta-como">Cómo funciona</h2>
         <div className="steps3">

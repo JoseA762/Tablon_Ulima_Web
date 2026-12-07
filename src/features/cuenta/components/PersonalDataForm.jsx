@@ -19,13 +19,18 @@ export default function PersonalDataForm() {
   // Si los datos cambian en otra pestaña y no hay edición en curso, se muestran los nuevos.
   useEffect(() => { if (!cambiado) form.reset(aValores(user)); }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const guardar = e => {
+  const guardar = async e => {
     e.preventDefault();
     if (form.validateAll()) return showToast('No pudimos guardar. Revisa los campos marcados.', 'error');
     const patch = { nombres: values.nombres.trim(), apellidos: values.apellidos.trim(), telefono: values.telefono.trim() };
-    updateProfile(patch);
-    form.reset(patch);
-    showToast('Los cambios de tu cuenta se guardaron correctamente.');
+    try {
+      await updateProfile(patch);
+      form.reset(patch);
+      showToast('Los cambios de tu cuenta se guardaron correctamente.');
+    } catch (err) {
+      Object.entries(err.errores || {}).forEach(([campo, msg]) => form.setFieldError(campo, msg));
+      showToast(`No pudimos guardar. ${err.message}`, 'error');
+    }
   };
 
   return (

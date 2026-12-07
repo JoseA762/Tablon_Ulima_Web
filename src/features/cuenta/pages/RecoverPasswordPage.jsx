@@ -73,12 +73,16 @@ function PasoNueva({ email }) {
   const form = useForm({ pass: '', confirm: '' }, reglasNueva);
   const { values, errors, handleChange, handleBlur } = form;
 
-  const guardar = e => {
+  const guardar = async e => {
     e.preventDefault();
     if (form.validateAll()) return;
-    resetPassword(email, values.pass);
-    showToast('Listo. Ya puedes iniciar sesión con tu nueva contraseña.');
-    navigate(RUTAS.login, { state: { email } });
+    try {
+      await resetPassword(email, values.pass);
+      showToast('Listo. Ya puedes iniciar sesión con tu nueva contraseña.');
+      navigate(RUTAS.login, { state: { email } });
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
   };
 
   return (

@@ -15,10 +15,10 @@ export default function ChangePasswordForm() {
   const { values, errors, handleChange, handleBlur } = form;
   const bind = name => ({ name, value: values[name], onChange: handleChange, onBlur: handleBlur, error: errors[name] });
 
-  const handleSubmit = e => {
+  const handleSubmit = async e => {
     e.preventDefault();
     if (form.validateAll()) return;
-    const result = changePassword(values.current, values.nueva);
+    const result = await changePassword(values.current, values.nueva);
     if (!result.ok) return form.setFieldError(result.field, result.message);
     form.reset();
     showToast('Contraseña actualizada.');

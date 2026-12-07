@@ -1,21 +1,15 @@
 // 1.5 Mi cuenta
 import { useAuth } from '../../../context/AuthContext';
-import { useToast } from '../../../context/ToastContext';
 import { mesAnio } from '../../../utils/format';
 import PersonalDataForm from '../components/PersonalDataForm';
 import ChangePasswordForm from '../components/ChangePasswordForm';
+import TwoFactorCard from '../components/TwoFactorCard';
 import MeetingPointCard from '../components/MeetingPointCard';
 import ProfileCard from '../components/ProfileCard';
 import '../cuenta.css';
 
 export default function AccountPage() {
-  const { user, updateProfile } = useAuth();
-  const { showToast } = useToast();
-
-  const confirmarCorreo = () => {
-    updateProfile({ verificado: true });
-    showToast('Correo confirmado. Ya puedes ofertar y publicar avisos.');
-  };
+  const { user } = useAuth();
 
   return (
     <div className="wrap">
@@ -29,13 +23,13 @@ export default function AccountPage() {
       {!user.verificado && (
         <div className="notice notice-warn cuenta-verificar">
           <span><b>Cuenta sin verificar.</b> Confirma tu correo para ofertar o publicar avisos.</span>
-          <button type="button" className="btn btn-sm btn-secondary" onClick={confirmarCorreo}>Demo: confirmar correo</button>
         </div>
       )}
       <div className="account-grid">
         <div className="stack">
           <PersonalDataForm />
           <ChangePasswordForm />
+          <TwoFactorCard />
           {user.rol === 'USUARIO' && <MeetingPointCard />}
         </div>
         <aside><ProfileCard /></aside>

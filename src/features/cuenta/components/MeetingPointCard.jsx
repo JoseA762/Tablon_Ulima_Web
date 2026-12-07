@@ -7,10 +7,14 @@ export default function MeetingPointCard() {
   const { user, updateProfile } = useAuth();
   const { showToast } = useToast();
 
-  const elegir = punto => {
+  const elegir = async punto => {
     if (punto === user.puntoEncuentroPreferido) return;
-    updateProfile({ puntoEncuentroPreferido: punto });
-    showToast(`Punto de encuentro preferido: ${punto}.`);
+    try {
+      await updateProfile({ puntoEncuentroPreferido: punto });
+      showToast(`Punto de encuentro preferido: ${punto}.`);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
   };
 
   return (

@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import useForm from '../../../hooks/useForm';
-import { findByEmail, updateUser } from '../../../services/userService';
+import { verificarCorreo } from '../../../services/userService';
 import { CARRERAS, CICLOS, RUTAS } from '../../../utils/constants';
 import { emailRule, matchRule, nameRule, passRule, required, termsRule } from '../../../utils/validators';
 import { FormField, PasswordField } from '../../../components/shared';
@@ -14,7 +14,7 @@ import '../cuenta.css';
 const rules = {
   nombres: nameRule('nombres'),
   apellidos: nameRule('apellidos'),
-  correo: v => emailRule(v) || (findByEmail(v) ? 'Ya existe una cuenta con este correo.' : ''),
+  correo: emailRule, // si el correo ya está registrado, el servidor responde 409 y el error se muestra en este campo
   password: passRule,
   confirm: matchRule('password'),
   carrera: required,
@@ -34,24 +34,30 @@ export default function RegisterPage() {
   const { values, errors, handleChange, handleBlur } = form;
   const bind = name => ({ name, value: values[name], onChange: handleChange, onBlur: handleBlur, error: errors[name] });
 
-  const handleSubmit = e => {
+  const handleSubmit = async e => {
     e.preventDefault();
     const count = form.validateAll();
     setErrorCount(count);
     if (count) return;
     try {
-      setCreada(register(values));
+      setCreada(await register(values));
     } catch (err) {
-      form.setFieldError('correo', err.message);
+      const errores = err.errores || { correo: err.message };
+      Object.entries(errores).forEach(([campo, msg]) => form.setFieldError(campo === 'password' ? 'password' : campo, msg));
+      setErrorCount(Object.keys(errores).length);
     }
   };
 
   const irLogin = () => navigate(RUTAS.login, { state: { email: creada.correo } });
 
-  const confirmar = () => {
-    updateUser({ ...findByEmail(creada.correo), verificado: true });
-    showToast('Correo confirmado. Ya puedes iniciar sesión.');
-    irLogin();
+  const confirmar = async () => {
+    try {
+      await verificarCorreo(creada.correo);
+      showToast('Correo confirmado. Ya puedes iniciar sesión.');
+      irLogin();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
   };
 
   return (

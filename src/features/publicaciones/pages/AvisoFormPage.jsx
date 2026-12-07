@@ -1,6 +1,6 @@
 // 2.3 Nuevo aviso · 2.4 errores de validación · edición de un aviso existente.
 // Las reglas son las del servicio (avisosService.validarAviso): la vista y el «servidor» validan lo mismo.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
@@ -58,6 +58,7 @@ export default function AvisoFormPage() {
   const [intento, setIntento] = useState(false);
   const [subiendo, setSubiendo] = useState(false);
   const [guardado, setGuardado] = useState(false);
+  const enviando = useRef(false); // evita enviar dos veces el mismo aviso mientras responde el servidor
 
   // Al editar, si el aviso cambió en otra pestaña antes de tocar el formulario, se cargan sus datos.
   useEffect(() => {
@@ -100,9 +101,9 @@ export default function AvisoFormPage() {
     );
   }
 
-  function duplicarYEditar() {
+  async function duplicarYEditar() {
     try {
-      const copia = avisosService.duplicar(existente.id, user.id);
+      const copia = await avisosService.duplicar(existente.id, user.id);
       navigate(RUTAS.editarAviso(copia.id), { replace: true });
       showToast('Se creó una copia como borrador.');
     } catch (err) { showToast(err.message, 'error'); }
@@ -126,11 +127,11 @@ export default function AvisoFormPage() {
 
   const manejarError = err => {
     if (err.errores) setIntento(true);
-    showToast(err.name === 'StorageFullError' ? err.message : `No pudimos guardar el aviso. ${err.message}`, 'error');
+    showToast(`No pudimos guardar el aviso. ${err.message}`, 'error');
   };
 
   // Publicar (nuevo o borrador) o guardar cambios de un aviso publicado/pausado.
-  const publicar = e => {
+  const publicar = async e => {
     e.preventDefault();
     setIntento(true);
     if (subiendo) return showToast('Espera a que terminen de subir las fotografías.', 'info');
@@ -138,28 +139,32 @@ export default function AvisoFormPage() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
+    if (enviando.current) return;
+    enviando.current = true;
     try {
       if (!existente) {
-        avisosService.crear(user.id, v, 'publicado');
+        await avisosService.crear(user.id, v, 'publicado');
         terminar('Éxito. Tu aviso se publicó correctamente.');
       } else if (existente.estado === 'borrador') {
-        avisosService.actualizar(existente.id, user.id, v, true);
+        await avisosService.actualizar(existente.id, user.id, v, true);
         terminar('Éxito. Tu aviso se publicó correctamente.');
       } else {
-        avisosService.actualizar(existente.id, user.id, v);
+        await avisosService.actualizar(existente.id, user.id, v);
         terminar('Los cambios del aviso se guardaron.');
       }
-    } catch (err) { manejarError(err); }
+    } catch (err) { manejarError(err); } finally { enviando.current = false; }
   };
 
   // El borrador sí se guarda con errores.
-  const guardarBorrador = () => {
+  const guardarBorrador = async () => {
     if (subiendo) return showToast('Espera a que terminen de subir las fotografías.', 'info');
+    if (enviando.current) return;
+    enviando.current = true;
     try {
-      if (existente) avisosService.actualizar(existente.id, user.id, v);
-      else avisosService.crear(user.id, v, 'borrador');
+      if (existente) await avisosService.actualizar(existente.id, user.id, v);
+      else await avisosService.crear(user.id, v, 'borrador');
       terminar('Borrador guardado. Puedes publicarlo cuando quieras.');
-    } catch (err) { manejarError(err); }
+    } catch (err) { manejarError(err); } finally { enviando.current = false; }
   };
 
   const cancelar = async () => {
